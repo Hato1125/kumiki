@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.zig text
+*.zon text
+*.md text

@@ -1,0 +1,21 @@
+.{
+    .name = .kumiki,
+    .version = "0.0.0",
+    .fingerprint = 0xdeee85645988b48a,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+        .gfx = .{ .path = "../gfx" },
+        .window = .{ .path = "../window" },
+        .zlinter = .{
+            .url = "git+https://github.com/KurtWagner/zlinter?ref=0.17.x#e1f92a1159a36fa301730596f742d0f66e60908d",
+            .hash = "zlinter-0.0.1-OjQ08aZsFgB3c_awcIosz3PylM-2Xui24XuPsEONY3n1",
+            .lazy = true,
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "LICENSE",
+        "src",
+    },
+}
