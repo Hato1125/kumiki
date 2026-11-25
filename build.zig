@@ -68,6 +68,10 @@ pub fn build(builder: *std.Build) void {
                     .for_statement = .off,
                     .catch_statement = .off,
                 });
+            } else if (rule == .require_doc_comment) {
+                linter.addRule(.{ .builtin = rule }, .{
+                    .public_severity = .off,
+                });
             } else {
                 linter.addRule(.{ .builtin = rule }, .{});
             }
