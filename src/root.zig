@@ -9,6 +9,7 @@ pub const Constraint = geometry.Constraint;
 pub const Extent = geometry.Extent;
 pub const Insets = geometry.Insets;
 pub const Point = geometry.Point;
+pub const input = @import("input.zig");
 
 test {
     std.testing.refAllDecls(@This());
