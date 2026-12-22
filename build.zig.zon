@@ -4,8 +4,14 @@
     .fingerprint = 0xdeee85645988b48a,
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
-        .gfx = .{ .path = "../gfx" },
-        .window = .{ .path = "../window" },
+        .gfx = .{
+            .url = "git+https://github.com/Hato1125/gfx.git?ref=dev#77cf0c6c1f30fbca15fd30034aebc34d5cf9c724",
+            .hash = "gfx-0.0.0-3WkpZ-R6AwBbbVQ3G6oZra9p9mJuEg-jeEpc53fE5AFl",
+        },
+        .window = .{
+            .url = "git+https://github.com/Hato1125/window.git?ref=dev#966b3976335d029b2b2f04458ff54aac9df0cc49",
+            .hash = "window-0.0.0-xnPyYAnWBADeQFnImHuW3v9hjt29RbHOuVHqgF_XMAXL",
+        },
         .zlinter = .{
             .url = "git+https://github.com/KurtWagner/zlinter?ref=0.17.x#e1f92a1159a36fa301730596f742d0f66e60908d",
             .hash = "zlinter-0.0.1-OjQ08aZsFgB3c_awcIosz3PylM-2Xui24XuPsEONY3n1",
