@@ -10,6 +10,9 @@ pub const Extent = geometry.Extent;
 pub const Insets = geometry.Insets;
 pub const Point = geometry.Point;
 pub const input = @import("input.zig");
+pub const motion = @import("motion.zig");
+pub const spring = motion.spring;
+pub const tween = motion.tween;
 
 test {
     std.testing.refAllDecls(@This());
