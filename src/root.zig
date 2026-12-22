@@ -13,6 +13,8 @@ pub const input = @import("input.zig");
 pub const motion = @import("motion.zig");
 pub const spring = motion.spring;
 pub const tween = motion.tween;
+pub const scene = @import("scene.zig");
+pub const Window = scene.Window;
 
 test {
     std.testing.refAllDecls(@This());
