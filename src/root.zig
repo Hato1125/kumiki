@@ -30,6 +30,10 @@ pub const Reads = state.Reads;
 pub const Writes = state.Writes;
 pub const task = @import("task.zig");
 pub const Handle = task.Handle;
+pub const text_zig = @import("views/text.zig");
+pub const Text = text_zig.Plain;
+pub const Weight = text_zig.Weight;
+pub const text = text_zig.text;
 pub const tree = @import("tree.zig");
 
 test {
