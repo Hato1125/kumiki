@@ -56,4 +56,5 @@ pub const tree = @import("tree.zig");
 
 test {
     std.testing.refAllDecls(@This());
+    _ = @import("tests.zig");
 }
