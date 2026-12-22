@@ -1,9 +1,14 @@
-/// Re-exported graphics library module.
 pub const gfx = @import("gfx");
-/// Re-exported windowing library module.
+const std = @import("std");
 pub const window = @import("window");
 
-const std = @import("std");
+pub const geometry = @import("geometry.zig");
+pub const Alignment = geometry.Alignment;
+pub const Bounds = geometry.Bounds;
+pub const Constraint = geometry.Constraint;
+pub const Extent = geometry.Extent;
+pub const Insets = geometry.Insets;
+pub const Point = geometry.Point;
 
 test {
     std.testing.refAllDecls(@This());
