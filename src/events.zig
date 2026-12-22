@@ -150,6 +150,9 @@ pub const Events = struct {
     held: ?Entry = null,
     held_by: input.Button = .left,
     down: bool = false,
+    // Set when a handler began a drag to another program, until the handlers
+    // are done.
+    dragged_out: bool = false,
     keyboard: bool = false,
     wanted: ?usize = null,
     last_press: input.Pointer = .{
@@ -239,6 +242,11 @@ pub const Events = struct {
     }
 
     pub fn pointerMoved(self: *Events, at: ?Point) void {
+        self.move(at);
+        self.endDraggedOut();
+    }
+
+    fn move(self: *Events, at: ?Point) void {
         self.pointer = at;
         self.refreshHover(.moved);
 
@@ -248,6 +256,7 @@ pub const Events = struct {
             .button = self.held_by,
             .down = self.down,
             .at = position,
+            .outside = self.isOutside(position),
         } };
 
         if (self.held) |entry| {
@@ -264,7 +273,9 @@ pub const Events = struct {
         self.release();
     }
 
-    pub fn button(self: *Events, pressed: input.Pointer) void {
+    pub fn button(self: *Events, given: input.Pointer) void {
+        var pressed = given;
+        pressed.outside = self.isOutside(pressed.at);
         self.pointer = pressed.at;
         self.refreshHover(.still);
 
@@ -272,6 +283,23 @@ pub const Events = struct {
             self.buttonDown(pressed)
         else
             self.buttonUp(pressed);
+        self.endDraggedOut();
+    }
+
+    fn isOutside(self: *Events, at: Point) bool {
+        const size = self.runtime().window;
+
+        return at.x < 0 or
+            at.y < 0 or
+            at.x >= size.width or
+            at.y >= size.height;
+    }
+
+    fn endDraggedOut(self: *Events) void {
+        if (!self.dragged_out) return;
+
+        self.dragged_out = false;
+        self.cancel();
     }
 
     fn buttonDown(self: *Events, given: input.Pointer) void {
@@ -495,12 +523,13 @@ pub const Events = struct {
         if (active == self.active) return;
 
         self.active = active;
-        if (active) return;
+        if (!active) self.cancel();
+    }
 
+    // Lets go of a pointer that is held, because its release may never arrive.
+    fn cancel(self: *Events) void {
         self.down = false;
 
-        // A pointer that is held is let go, because its release may never
-        // arrive.
         if (self.held) |entry| {
             self.held = null;
             _ = self.send(entry, .{ .event = .{ .pointer = .{

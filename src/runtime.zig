@@ -19,6 +19,11 @@ pub const Clipboard = struct {
     read: *const fn (*anyopaque) []const u8,
 };
 
+pub const Dragging = struct {
+    context: *anyopaque,
+    start: *const fn (*anyopaque, window.DragData) bool,
+};
+
 pub const Runtime = struct {
     allocator: std.mem.Allocator,
     texts: ?*gfx.TextSystem = null,
@@ -37,6 +42,9 @@ pub const Runtime = struct {
     scratch: std.heap.ArenaAllocator,
     clipboard: ?Clipboard = null,
     copied: std.ArrayList(u8) = .empty,
+    dragging: ?Dragging = null,
+    // The files of the last drag that began without a window.
+    dragged: std.ArrayList([]const u8) = .empty,
     caret: ?Bounds = null,
 
     pub fn init(allocator: std.mem.Allocator) Runtime {
@@ -58,6 +66,8 @@ pub const Runtime = struct {
         for (self.fonts.items) |loaded| self.allocator.free(loaded.name);
         self.fonts.deinit(self.allocator);
         self.copied.deinit(self.allocator);
+        self.forgetDragged();
+        self.dragged.deinit(self.allocator);
         self.scratch.deinit();
     }
 
@@ -75,6 +85,32 @@ pub const Runtime = struct {
         const clipboard = self.clipboard orelse return self.copied.items;
 
         return clipboard.read(clipboard.context);
+    }
+
+    pub fn drag(self: *Runtime, data: window.DragData) bool {
+        if (!self.events.down) return false;
+
+        const began = if (self.dragging) |dragging|
+            dragging.start(dragging.context, data)
+        else
+            self.keepDragged(data.files);
+        if (began) self.events.dragged_out = true;
+
+        return began;
+    }
+
+    fn keepDragged(self: *Runtime, files: []const []const u8) bool {
+        self.forgetDragged();
+        self.dragged.ensureUnusedCapacity(self.allocator, files.len) catch return false;
+        for (files) |path|
+            self.dragged.appendAssumeCapacity(self.allocator.dupe(u8, path) catch return false);
+
+        return files.len > 0;
+    }
+
+    fn forgetDragged(self: *Runtime) void {
+        for (self.dragged.items) |path| self.allocator.free(path);
+        self.dragged.clearRetainingCapacity();
     }
 
     // Any thread may call this.

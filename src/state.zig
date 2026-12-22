@@ -1,4 +1,6 @@
 const std = @import("std");
+const window = @import("window");
+const DragData = window.DragData;
 
 const Interaction = @import("blueprint.zig").Interaction;
 const Runtime = @import("runtime.zig").Runtime;
@@ -102,6 +104,12 @@ pub const Context = struct {
 
     pub fn paste(self: Context) []const u8 {
         return self.rt.paste();
+    }
+
+    // Works only in a handler of the pointer while a button is held. Once it
+    // returns true, a cancel arrives instead of the release.
+    pub fn drag(self: Context, data: DragData) bool {
+        return self.rt.drag(data);
     }
 };
 

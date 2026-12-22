@@ -147,6 +147,10 @@ pub fn Host(Scene: type) type {
                 .write = copy,
                 .read = paste,
             };
+            rt.dragging = .{
+                .context = self,
+                .start = startDrag,
+            };
 
             self.tree = try .create(rt, scene.root);
             self.win.requestFrame();
@@ -240,6 +244,12 @@ pub fn Host(Scene: type) type {
 
             self.followTyping(self.win);
             if (self.rt.wants_frame or self.rt.wants_layout) self.win.requestFrame();
+        }
+
+        fn startDrag(context: *anyopaque, data: window.DragData) bool {
+            const self: *Self = @ptrCast(@alignCast(context));
+
+            return self.win.startDrag(data);
         }
 
         fn followTyping(self: *Self, win: window.Window) void {

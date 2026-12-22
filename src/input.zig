@@ -202,6 +202,8 @@ pub const Pointer = struct {
     button: Button = .left,
     down: bool = false,
     at: Point = .{},
+    // Of the window, which a held pointer can leave.
+    outside: bool = false,
     modifiers: Modifiers = .{},
     time: f64 = 0,
     clicks: u8 = 1,

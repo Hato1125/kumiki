@@ -1,6 +1,7 @@
 pub const gfx = @import("gfx");
 const std = @import("std");
 pub const window = @import("window");
+pub const DragData = window.DragData;
 
 pub const app = @import("app.zig");
 pub const run = app.run;

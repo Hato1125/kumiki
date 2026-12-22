@@ -851,6 +851,94 @@ test "a view that takes a move while a button is down holds the pointer" {
     try std.testing.expectEqual(1, knob.taps);
 }
 
+const Parcel = struct {
+    outside: bool = false,
+    began: bool = false,
+    moves: u32 = 0,
+    releases: u32 = 0,
+    cancels: u32 = 0,
+
+    pub const view = ui.shape(.rectangle)
+        .onPointer(carry);
+
+    fn carry(self: *Parcel, pointer: ui.input.Pointer, cx: ui.Context) bool {
+        switch (pointer.phase) {
+            .down => {},
+            .move => {
+                self.moves += 1;
+                self.outside = pointer.outside;
+                if (pointer.outside) self.began = cx.drag(.{ .files = &.{"/tmp/parcel"} });
+            },
+            .up => self.releases += 1,
+            .cancel => self.cancels += 1,
+        }
+
+        return true;
+    }
+};
+
+test "a drag out of the window cancels the press that began it" {
+    const rt = try std.testing.allocator.create(Runtime);
+    defer std.testing.allocator.destroy(rt);
+    rt.* = .init(std.testing.allocator);
+    defer rt.deinit();
+
+    const tree: ui.tree.Tree(Parcel) = try .create(rt, .{});
+    defer tree.destroy();
+    _ = tree.update(.{
+        .width = 100,
+        .height = 20,
+    });
+    const parcel = tree.state();
+    const inside: ui.Point = .{
+        .x = 10,
+        .y = 10,
+    };
+    const beyond: ui.Point = .{
+        .x = 100,
+        .y = 10,
+    };
+
+    try std.testing.expect(!rt.drag(.{ .files = &.{"/tmp/parcel"} }));
+
+    rt.events.button(.{
+        .phase = .down,
+        .at = inside,
+    });
+    rt.events.pointerMoved(.{
+        .x = 99,
+        .y = 10,
+    });
+    try std.testing.expect(!parcel.outside);
+    try std.testing.expectEqual(0, parcel.cancels);
+
+    rt.events.pointerMoved(beyond);
+    try std.testing.expect(parcel.outside);
+    try std.testing.expect(parcel.began);
+    try std.testing.expectEqual(1, parcel.cancels);
+    try std.testing.expectEqual(1, rt.dragged.items.len);
+    try std.testing.expectEqualStrings("/tmp/parcel", rt.dragged.items[0]);
+
+    const moves = parcel.moves;
+    rt.events.pointerMoved(beyond);
+    rt.events.button(.{
+        .phase = .up,
+        .at = beyond,
+    });
+    try std.testing.expectEqual(moves, parcel.moves);
+    try std.testing.expectEqual(0, parcel.releases);
+
+    rt.events.button(.{
+        .phase = .down,
+        .at = inside,
+    });
+    rt.events.button(.{
+        .phase = .up,
+        .at = inside,
+    });
+    try std.testing.expectEqual(1, parcel.releases);
+}
+
 test "an overlay takes no place and keeps the pointer from what is behind" {
     const rt = try std.testing.allocator.create(Runtime);
     defer std.testing.allocator.destroy(rt);
