@@ -2,6 +2,9 @@ pub const gfx = @import("gfx");
 const std = @import("std");
 pub const window = @import("window");
 
+pub const app = @import("app.zig");
+pub const run = app.run;
+pub const Host = app.Host;
 pub const blueprint = @import("blueprint.zig");
 pub const Interaction = blueprint.Interaction;
 pub const animate = blueprint.animate;
